@@ -2,6 +2,7 @@ services:
   - type: web
     name: dopstudio-mods
     runtime: node
+    rootDir: DopStudio_Render_1.0
     plan: free
     region: frankfurt
     buildCommand: npm install --omit=dev
