@@ -22,7 +22,9 @@ const send=(res,status,data)=>{res.writeHead(status,{'content-type':'application
 http.createServer(async(req,res)=>{try{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');
  const pathname=new URL(req.url,'http://localhost').pathname;
- if(pathname==='/health'){await pool.query('SELECT 1');return send(res,200,{ok:true});}
+ // Render health probes must not keep Neon awake; startup already verifies the database.
+ if(pathname==='/health')return send(res,200,{ok:true});
+ if(pathname==='/ready'){await pool.query('SELECT 1');return send(res,200,{ok:true});}
  const handler=pathname==='/.netlify/functions/community'?community:pathname==='/.netlify/functions/workshop'?workshop:null;
  if(handler){if(!['GET','POST'].includes(req.method))return send(res,405,{error:'Method'});
   let body; if(req.method==='POST'){let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>18000){return send(res,413,{error:'Too large'});}chunks.push(chunk);}body=Buffer.concat(chunks);}
