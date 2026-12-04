@@ -1,0 +1,24 @@
+# Apply as render.yaml only after successful migration and review of the Blueprint plan.
+services:
+  - type: web
+    name: dopstudio-mods
+    runtime: node
+    rootDir: DopStudio_Render_1.0
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NEON_DATABASE_URL
+        sync: false
+      - key: DOPSTUDIO_DATABASE_PROVIDER
+        value: neon
+      - key: DOPSTUDIO_MIGRATE_FROM_RENDER
+        value: "0"
+      - key: DOPSTUDIO_ABORT_NEON_MIGRATION
+        value: "0"
+      - key: DOPSTUDIO_ADMIN_KEY
+        generateValue: true
+      - key: DOPSTUDIO_RATE_SECRET
+        generateValue: true
