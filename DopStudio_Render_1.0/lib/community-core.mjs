@@ -1,4 +1,4 @@
-const ids=['cinema','pvp'];
+const ids=['cinema','pvp','horror-atmosphere','horror-monsters'];
 const empty=()=>({downloads:0,votes:0,sum:0,ratings:{},recent:{}});
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const validVisitor=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
