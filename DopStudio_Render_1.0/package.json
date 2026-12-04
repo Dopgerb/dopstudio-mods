@@ -1,1 +1,17 @@
-{"name":"dopstudio-mods","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node lib/test-workshop.mjs && node lib/test-community.mjs"},"dependencies":{"pg":"^8.16.0"},"engines":{"node":">=22"}}
+{
+  "name": "dopstudio-mods",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node lib/test-workshop.mjs && node lib/test-community.mjs && node --test lib/test-neon.mjs",
+    "migrate:neon": "node lib/migrate-neon.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
