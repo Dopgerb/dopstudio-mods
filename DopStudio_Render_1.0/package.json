@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node lib/test-workshop.mjs && node lib/test-community.mjs && node --test lib/test-neon.mjs",
+    "test": "node lib/test-workshop.mjs && node lib/test-community.mjs && node --test lib/test-neon.mjs && node lib/test-neon-migration.mjs",
     "migrate:neon": "node lib/migrate-neon.mjs"
   },
   "dependencies": {
