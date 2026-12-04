@@ -14,7 +14,7 @@ services:
           name: dopstudio-db
           property: connectionString
       - key: DOPSTUDIO_ADMIN_KEY
-        sync: false
+        generateValue: true
       - key: DOPSTUDIO_RATE_SECRET
         generateValue: true
 databases:
