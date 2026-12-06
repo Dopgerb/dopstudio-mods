@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {createAdsHandler} from './ads-core.mjs';
+let value=null,rev=0,clock=Date.parse('2026-12-06T12:00:00Z');
+const store={async get(){return structuredClone(value)},async getWithMetadata(){return value?{data:structuredClone(value),etag:String(rev)}:null},async setJSON(k,v,o){if(o.onlyIfNew?value!==null:o.onlyIfMatch!==String(rev))return{modified:false};value=structuredClone(v);rev++;return{modified:true}}};
+const key='test-only-admin-secret-123456789';
+const handle=createAdsHandler(store,{adminKey:key,now:()=>clock});
+async function call(admin=false,body=null,authorized=false,origin='https://example.test'){const r=await handle(new Request('https://example.test/ads'+(admin?'?action=admin':''),{method:body?'POST':'GET',headers:{...(authorized?{authorization:'Bearer '+key}:{}),...(body?{origin,'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}));return [r.status,await r.json()]}
+const ad={enabled:true,sponsor:'Example server',title:'Test banner',description:'Minecraft server',cta:'Подробнее',url:'https://example.org/',theme:'forest',expiresAt:'2026-12-07T12:00:00.000Z'};
+const state={contact:'https://example.org/partners',slots:{top:ad,bottom:{...ad,enabled:false}}},body={revision:null,state};
+assert.equal((await call())[1].slots.top,null);
+assert.equal((await call(true))[0],401);
+assert.equal((await call(true,body))[0],401);
+assert.equal((await call(true,body,true,'https://evil.example'))[0],403);
+for(const url of ['javascript:alert(1)','http://example.org','https://user:pass@example.org/','data:text/html,test'])assert.equal((await call(true,{revision:null,state:{...state,slots:{top:{...ad,url},bottom:null}}},true))[0],400);
+assert.equal((await call(true,body,true))[0],200);
+assert.equal((await call(true,body,true))[0],409);
+const pub=(await call())[1];assert.equal(pub.slots.top.title,'Test banner');assert.equal(pub.slots.bottom,null);assert.equal(pub.contact,state.contact);assert.equal(pub.revision,undefined);
+clock+=2*86400000;assert.equal((await call())[1].slots.top,null);
+const d=(await call(true,null,true))[1];assert.equal(d.state.slots.top.title,'Test banner');
+assert.equal((await call(true,{revision:d.revision,state:{contact:'',slots:{top:null,bottom:null}}},true))[0],200);
+assert.equal((await call())[1].contact,'');
+console.log('PASS: advertising authorization, origin, URL validation, CAS, visibility, expiry, clear');
