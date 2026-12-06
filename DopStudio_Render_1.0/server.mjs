@@ -18,7 +18,7 @@ const community=createHandler(store(pool,'community-v1'));
 const workshop=createWorkshopHandler(store(pool,'workshop-v1'),{adminKey:DOPSTUDIO_ADMIN_KEY,rateSecret:DOPSTUDIO_RATE_SECRET});
 const ads=createAdsHandler(store(pool,'advertising-v1'),{adminKey:DOPSTUDIO_ADMIN_KEY});
 const root=fileURLToPath(new URL('./site/',import.meta.url));
-const files=new Set(['index.html','cinema.html','pvp.html','DopStudio_PvP_1.0_Setup.exe','DopStudio_Cinema_1.0_Setup.exe']);
+const files=new Set(["yandex_edebd8d80d0b50f4.html",'index.html','cinema.html','pvp.html','DopStudio_PvP_1.0_Setup.exe','DopStudio_Cinema_1.0_Setup.exe']);
 const send=(res,status,data)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(data));};
 http.createServer(async(req,res)=>{try{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');
