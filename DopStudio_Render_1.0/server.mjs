@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {createReadStream} from 'node:fs';
-import {stat} from 'node:fs/promises';
+import {stat,readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {isIP} from 'node:net';
@@ -32,6 +32,7 @@ http.createServer(async(req,res)=>{try{
   const forwarded=String(req.headers['x-forwarded-for']||'').split(',').map(x=>x.trim()).filter(Boolean);const candidate=process.env.RENDER?forwarded.at(-1):req.socket.remoteAddress;const ip=isIP(candidate||'')?candidate:undefined;
   const result=await handler(new Request(url,{method:req.method,headers,body}),{ip});res.writeHead(result.status,Object.fromEntries(result.headers));return res.end(Buffer.from(await result.arrayBuffer()));}
  if(!['GET','HEAD'].includes(req.method))return send(res,405,{error:'Method'});
+ if(pathname==='/manage'){const source=await readFile(path.join(root,'index.html'),'utf8');const clean=source.replace(/<!-- Yandex Autoplacement 20599200 -->[\s\S]*?<!-- \/Yandex Autoplacement 20599200 -->/g,'');res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':"script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",'x-robots-tag':'noindex, nofollow'});return res.end(req.method==='HEAD'?undefined:clean);}
  const name=pathname==='/'?'index.html':pathname.slice(1);if(!files.has(name))return send(res,404,{error:'Not found'});
  const file=path.join(root,name),info=await stat(file);res.writeHead(200,{'content-type':name.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream','content-length':info.size,'cache-control':name.endsWith('.html')?'no-cache':'public, max-age=3600',...(name.endsWith('.exe')?{'content-disposition':`attachment; filename="${name}"`}:{})});if(req.method==='HEAD')return res.end();createReadStream(file).pipe(res);
  }catch(err){console.error('request failure',err.code||err.name);if(!res.headersSent)send(res,503,{error:'Service unavailable'});else res.end();}}).listen(Number(process.env.PORT||10000),'0.0.0.0',()=>console.log('DopStudio listening'));
